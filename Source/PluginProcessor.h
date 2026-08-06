@@ -29,7 +29,7 @@ public:
    #endif
 
     void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
-
+    
     //==============================================================================
     juce::AudioProcessorEditor* createEditor() override;
     bool hasEditor() const override;
@@ -52,11 +52,18 @@ public:
     //==============================================================================
     void getStateInformation (juce::MemoryBlock& destData) override;
     void setStateInformation (const void* data, int sizeInBytes) override;
+    static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
     void setGain(float newGain){
         gain = newGain;
     }
+    juce::AudioProcessorValueTreeState& getAPVTS()
+    {
+        return parameters;
+    }
 private:
     float gain = 0.5f;
+    juce::AudioProcessorValueTreeState parameters;
+    
     
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (GainpluginAudioProcessor)
 };

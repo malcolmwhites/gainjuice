@@ -30,5 +30,7 @@ private:
     GainpluginAudioProcessor& audioProcessor;
     juce::Slider volumeSlider;
     juce::Label volumeLabel;
+    juce::Label gainValueLabel;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> gainAttachment;
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (GainpluginAudioProcessorEditor)
 };

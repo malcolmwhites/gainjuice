@@ -10,6 +10,18 @@
 #include "PluginEditor.h"
 
 //==============================================================================
+juce::AudioProcessorValueTreeState::ParameterLayout
+GainpluginAudioProcessor::createParameterLayout()
+{
+    juce::AudioProcessorValueTreeState::ParameterLayout layout;
+    
+    layout.add(std::make_unique<juce::AudioParameterFloat>(
+                                                           juce::ParameterID{"gain", 1},
+                                                           "Gain",
+                                                           juce::NormalisableRange<float>(0.0f,2.0f),
+                                                           0.5f));
+    return layout;
+}
 GainpluginAudioProcessor::GainpluginAudioProcessor()
 #ifndef JucePlugin_PreferredChannelConfigurations
      : AudioProcessor (BusesProperties()
@@ -19,7 +31,11 @@ GainpluginAudioProcessor::GainpluginAudioProcessor()
                       #endif
                        .withOutput ("Output", juce::AudioChannelSet::stereo(), true)
                      #endif
-                       )
+                       ),
+        parameters(*this,
+                   nullptr,
+                   "PARAMETERS",
+                   createParameterLayout())
 #endif
 {
 }
@@ -132,6 +148,7 @@ bool GainpluginAudioProcessor::isBusesLayoutSupported (const BusesLayout& layout
 void GainpluginAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiMessages)
 {
     juce::ScopedNoDenormals noDenormals;
+    auto* gainParameter = parameters.getRawParameterValue("gain");
     auto totalNumInputChannels  = getTotalNumInputChannels();
     auto totalNumOutputChannels = getTotalNumOutputChannels();
 
@@ -156,7 +173,7 @@ void GainpluginAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
 
         for(int i = 0; i<buffer.getNumSamples(); ++i)
         {
-            channelData[i] *= gain;
+            channelData[i] *= gainParameter->load();
         }
     }
 }
