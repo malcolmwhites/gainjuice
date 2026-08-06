@@ -34,8 +34,14 @@ GainpluginAudioProcessorEditor::GainpluginAudioProcessorEditor (GainpluginAudioP
                                                                     volumeSlider);
     volumeSlider.onValueChange = [this]
     {
-//        audioProcessor.setGain((float)volumeSlider.getValue());
         gainValueLabel.setText(juce::String(volumeSlider.getValue(), 2), juce::dontSendNotification);
+        float gain = volumeSlider.getValue();
+        if(gain == 0.0f){
+            gainValueLabel.setText("-inf dB", juce::dontSendNotification);       }
+        else{
+            float db = 20.0f * std::log10(gain);
+            gainValueLabel.setText(juce::String(db, 2) + " dB", juce::dontSendNotification);
+        }
     };
     setSize (400, 300);
 }
